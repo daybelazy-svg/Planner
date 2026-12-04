@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주간 플래너</title>
-<meta name="app-version" content="202612031900">
+<meta name="app-version" content="202612032330">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#efeeeb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: quiet paper diary — monochrome, hairlines, lots of air
    IDEA: the user's own printed weekly spread, made writable and synced
@@ -171,9 +171,9 @@ textarea.grow{display:block;width:100%;border:0;background:transparent;resize:no
 #bkMsg{font-size:13px;min-height:1.3em;margin:0}
 #bkUse{font-size:12.5px;font-weight:400;color:var(--mute);margin-left:6px}
 .day .hd{cursor:pointer}
-.wtop{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
-.wtop .dlab{font-size:12.5px;font-weight:500;letter-spacing:.02em;color:var(--ink)}
-.wtop .fi{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font-size:15px;padding:6px 2px;outline:none;color:var(--ink2)}
+.wtop{display:flex;align-items:center;gap:14px;padding-bottom:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.wtop .dlab{flex:none;min-height:0;font-size:13.5px;font-weight:500;letter-spacing:.02em;color:var(--ink)}
+.wtop .fi{flex:1;width:auto;min-width:0;border:0;border-bottom:1px solid transparent;background:transparent;font-size:13.5px;padding:4px 2px;outline:none;color:var(--ink2)}
 .wtop .fi:focus{border-bottom-color:var(--line);background:var(--tint)}
 .wevl{list-style:none;margin:0;padding:2px 8px 0 12px;overflow-y:auto;flex:0 1 auto;min-height:0;scrollbar-width:thin}
 .wevl li{display:flex;align-items:baseline;gap:6px;font-size:12.5px;line-height:1.4;padding:2px 0}
@@ -198,7 +198,11 @@ form:focus-within+.hint{display:block}
 input.okph::placeholder{color:var(--ink2)!important;opacity:1}
 .ti span.tkt{cursor:text}
 .ti.editing{align-items:center}
-.tkedit{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0}
+.tkedit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;flex:1;min-width:0;margin:0}
+.tkedit input:first-child{flex:1 0 100%}
+.tkedit input.tkdate{flex:0 0 auto;width:auto;font-size:12px;padding:2px 4px;border-bottom:1px solid var(--hair);color:var(--ink2)}
+.ti em.tkd{cursor:pointer}
+@media (hover:hover){.ti em.tkd:hover{text-decoration:underline;text-underline-offset:2px;color:var(--ink)}}
 .tkedit input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:var(--tint);font:inherit;padding:3px 4px;outline:none;color:var(--ink)}
 .tkedit input.bad{border-bottom-color:#c0392b}
 .tkdel{flex:none;border:0;background:none;color:var(--mute);font-size:11.5px;cursor:pointer;padding:2px 4px;white-space:nowrap}
@@ -311,6 +315,17 @@ textarea.cx{display:block;width:100%;height:100%;border:0;background:transparent
 textarea.cx::placeholder{white-space:pre}
 textarea.cx.wrapv{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .cx.dragsrc{opacity:.35}
+/* 시간표에 넣은 할 일 = 블록 (구글 캘린더처럼) · 오른쪽 동그라미를 누르면 완료 (Tweek처럼) */
+:root{--tkbg:light-dark(#e4ecfb,#26324a);--tkac:#5b8def;
+ --tkio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4.9' fill='none' stroke='%235b8def' stroke-width='1.3'/%3E%3C/svg%3E");
+ --tkin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.6' fill='%235b8def'/%3E%3Cpath d='M3.4 6.2l1.8 1.8 3.4-3.7' fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+textarea.cx.tkb{--tkx:0px;--tki:var(--tkio)}
+textarea.cx.tkb.tkdone{--tki:var(--tkin)}
+.sheet textarea.cx.tkb,.dtt textarea.cx.tkb,.sheet textarea.cx.tkb:focus,.dtt textarea.cx.tkb:focus{
+ background:var(--tki) no-repeat right 9px center/12px 12px,linear-gradient(var(--tkac),var(--tkac)) no-repeat 0 3px/3px calc(100% - 6px),linear-gradient(var(--tkbg),var(--tkbg)) no-repeat 0 3px/100% calc(100% - 6px);
+ padding-right:26px!important;color:var(--ink)}
+.dtt textarea.cx.tkb{padding-left:11px!important}
+.sheet textarea.cx.tkb.tkdone,.dtt textarea.cx.tkb.tkdone{color:var(--mute);text-decoration:line-through}
 .cxghost{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12.5px;padding:4px 10px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.2);transform:translate(12px,10px)}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 5em;border-bottom:1px solid var(--hair)}
 .srow input{height:30px;border:0;background:transparent;font-size:13.5px;padding:0 4px;outline:none;min-width:0}
@@ -374,6 +389,16 @@ textarea.cx.wrapv{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywher
  .hl{display:none}
  .hr textarea.cx{padding-left:3px;padding-right:2px}
  #sheet textarea.cx{font-size:11px}
+ #sheet textarea.cx.tkb{--tki:none;--tkx:0px;padding-left:6px!important;padding-right:2px!important}
+ #sheet .evt{display:none}
+ #sheet .evn,#sheet .evn.tm{left:5px;right:2px;font-size:10.5px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
+ #dtt .evn{left:9px;font-size:12.5px}
+ #dtt .evn.tm{right:66px}
+ #sheet .hr.evtm textarea.cx{padding-right:2px}
+ .dtt textarea.cx.evtm{padding-right:62px}
+ #dtt .evt{font-size:9px;right:7px}
+ .dtt textarea.cx.ev,.dtt textarea.cx.tkb{padding-left:9px!important}
+ .hr.ev textarea.cx{padding-left:5px}
  .hr.ev textarea.cx::placeholder{font-size:9px}
  .hr.ev textarea.cx:placeholder-shown,.hr.ev textarea.cx::placeholder{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
  /* 인쇄·백업은 PC에서만, 저장 표시는 점 하나 */
@@ -385,9 +410,9 @@ textarea.cx.wrapv{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywher
  .st::after{content:attr(data-short);font-size:11.5px;margin-left:5px}
  .st[data-s=ok]::after{content:none}
  /* 이번 주 목표 간격 */
- .wtop{padding-bottom:2px;margin-bottom:12px}
- .wtop .dlab{min-height:16px}
- .wtop .fi{padding:2px 2px 3px;line-height:1.25}
+ .wtop{gap:10px;padding-bottom:4px;margin-bottom:12px}
+ .wtop .dlab,.wtop .fi{font-size:12.5px}
+ .wtop .fi{padding:3px 2px;line-height:1.3}
  #dayView .side:has(> .st[data-s=ok]){display:none}
  .dv .dtop .dlab{min-height:16px}
  .dv .dtop .fi{padding:2px 2px 3px;line-height:1.25}
@@ -459,6 +484,84 @@ textarea.cx.wrapv{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywher
  .sheet input:not([type=checkbox]),.goal,.cl input:not([type=checkbox]),textarea:not(.cx),.tka input,.evedit input,.tkedit input,.dv input,.dv textarea:not(.cx){font-size:16px!important}
  textarea.cx{font-size:16px}
 }}
+
+/* ================= 세부 디자인 (TickTick · Todoist · Tweek 참고, 배치는 그대로) ================= */
+:root{
+ --line:light-dark(#d2d0cb,#4a4946);--hair:light-dark(#e9e7e2,#32312e);
+ --b1:light-dark(#ebeae6,#2d2d2b);--b2:light-dark(#f1f0ed,#282826);--b3:light-dark(#f7f6f3,#222221);
+ --ink:light-dark(#262626,#ecebe7);--ink2:light-dark(#3d3d3d,#d0cec9);
+ --sat:light-dark(#3f6fd6,#7ea3f5);--sun:light-dark(#d4483f,#f2827a);
+ --dOver:light-dark(#d1453b,#ff7a70);--dTdy:light-dark(#0a8a35,#4fc56e);--dTmr:light-dark(#b06a00,#e6a545);--dWk:light-dark(#6d3cc4,#ad86f2);
+}
+:root:not(#z){
+ --cbo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='6' fill='none' stroke='%23a6a49f' stroke-width='1.2'/%3E%3C/svg%3E");
+ --cbn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='6.6' fill='%238a8883'/%3E%3Cpath d='M4.2 7.2l1.9 1.9 3.8-4.1' fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body{font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+input[type=checkbox]{background-size:14px 14px;border-radius:50%}
+/* 선: 시간 줄은 아주 옅게, 요일 사이는 조금 진하게 */
+.hr{border-bottom-color:var(--hair)}
+.day{border-left-color:var(--line)}
+.dtt .hx,.dtt input,.dtt textarea.cx,.dtt .mk{border-color:var(--hair)}
+.hl{font-size:10px;color:var(--faint)}
+/* 요일 머리: 날짜는 굵게, 토요일 파랑 · 일요일 빨강 */
+.dn{font-weight:600;letter-spacing:-.02em}
+.dw{font-size:10.5px;letter-spacing:.08em;font-weight:500}
+#day5 .dn,#day5 .dw,#day5 .dk{color:var(--sat)}
+#day6 .dn,#day6 .dw,#day6 .dk{color:var(--sun)}
+.day.today .dn,#day5.today .dn,#day6.today .dn{color:var(--paper)}
+#day6.today .dn{background:var(--sun)}
+#day5.today .dn{background:var(--sat)}
+.alld{background:var(--b2);color:var(--ink2);font-weight:500}
+/* 칸 글씨: 크기를 한 가지로 */
+textarea.cx{font-size:13px;color:var(--ink)}
+.sheet textarea.cx,.dtt textarea.cx{color:var(--ink)}
+/* 일정 칸: 그 색으로 연하게 칠함 (TickTick처럼) */
+/* 일정·할 일 블록: 칸 끝까지 색, 위아래 3px 여백 (여러 시간짜리 일정은 처음·끝 칸에만 여백 → 한 덩어리로 이어짐) */
+.hr.ev,.dtt textarea.cx.ev{--et:0px;--eb:0px;--evb:color-mix(in srgb,var(--evc,#8ab4f8) 14%,transparent);box-shadow:none;
+ background:linear-gradient(var(--evc,#8ab4f8),var(--evc,#8ab4f8)) no-repeat 0 var(--et)/3px calc(100% - var(--et) - var(--eb)),linear-gradient(var(--evb),var(--evb)) no-repeat 0 var(--et)/100% calc(100% - var(--et) - var(--eb))}
+.hr.ev,.dtt textarea.cx.ev,.dtt textarea.cx.ev:focus{background-origin:border-box}   /* 칸 사이 선 자리까지 색이 이어지게 */
+.hr.ev.evs,.dtt textarea.cx.ev.evs{--et:3px}
+.hr.ev.eve,.dtt textarea.cx.ev.eve{--eb:3px}
+.hr.ev:not(.eve){border-bottom-color:transparent}
+.dtt textarea.cx.ev:not(.eve){border-bottom-color:transparent}
+.hr.ev textarea.cx::placeholder,.dtt textarea.cx.ev::placeholder{color:color-mix(in srgb,var(--evc,#8ab4f8) 40%,var(--ink));opacity:1}
+.sheet .hr.ev textarea.cx:focus{background:var(--tint)}
+.dtt textarea.cx.ev:focus{background:linear-gradient(var(--tint),var(--tint)),linear-gradient(var(--evc,#8ab4f8),var(--evc,#8ab4f8)) no-repeat 0 var(--et)/3px calc(100% - var(--et) - var(--eb)),linear-gradient(var(--evb),var(--evb)) no-repeat 0 var(--et)/100% calc(100% - var(--et) - var(--eb))}
+/* 일정 이름: 블록 안 한 줄, 넘치면 … (할 일 글씨와 같은 크기·굵기·색) */
+.evn{position:absolute;top:50%;transform:translateY(-50%);left:28px;right:8px;font-size:13px;line-height:1.25;font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:1}
+.evn.tm{right:74px}
+.evn[hidden]{display:none!important}
+#dtt .evn{left:11px;right:10px}
+#dtt .evn.tm{right:74px}
+/* 일정 시각: 아주 작은 회색 글씨로 오른쪽에 */
+.evt{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:9.5px;line-height:1;color:var(--mute);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;z-index:1}
+.hr.evtm textarea.cx,.dtt textarea.cx.evtm{padding-right:68px}
+#dtt{position:relative;grid-template-rows:auto repeat(20,var(--hh))}   /* 시각 글을 칸 위치에 올리려면 줄이 정해져 있어야 함 */
+#dtt .evt{right:9px}
+.dtt textarea.cx.ev{padding-left:11px}
+/* 할 일 날짜: 지남 빨강 · 오늘 초록 · 내일 주황 · 이번 주 보라 (Todoist처럼) */
+.ti em.over,.dv .ti em.over{color:var(--dOver);font-weight:500}
+.ti em.dTdy{color:var(--dTdy);font-weight:500}
+.ti em.dTmr{color:var(--dTmr);font-weight:500}
+.ti em.dWk{color:var(--dWk)}
+/* 제목 글씨 */
+.glab,.tkh,.lab{font-size:12px;font-weight:600;letter-spacing:.03em}
+.wtop .dlab,.dv .dlab{font-weight:600}
+.range b{font-weight:600;letter-spacing:-.02em}
+.tb,.nb{border-color:var(--hair)}
+.tb{font-weight:500}
+@media (max-width:600px){
+ :root{--hrh:34px}
+ .ghd,.day .hd{height:57px}
+ .day .hd{padding-top:5px}
+ .dn{font-size:16px;line-height:24px;min-width:24px}
+ .alld{height:12px;line-height:12px;font-size:8.5px}
+ #sheet textarea.cx{font-size:10.5px}
+ .dtt textarea.cx{font-size:12.5px}
+ .gh{font-size:9.5px}
+ input[type=checkbox]{background-size:16px 16px}
+}
 </style>
 </head>
 <body spellcheck="false">
@@ -542,12 +645,12 @@ const sheet=$('#sheet'), sc=$('#sc'), st=$('#st'), imp=$('#imp');
 const TK='<section class="tk"><div class="tkh"><span>TASKS</span><button class="ico" data-act="tkref" title="할 일 새로고침" aria-label="할 일 새로고침">↻</button></div><ul class="tkl"></ul><form class="tka"><input maxlength="500" placeholder="할 일 추가" aria-label="구글 Tasks에 할 일 추가"></form></section>';
 const WEV='<ul class="wevl"></ul><form class="tka wevf"><input maxlength="200" placeholder="일정 추가 (예: 금 14 회의)" title="요일·시각·내용 순서 · 9:30-11처럼 끝 시각도 가능 · 시각이 없으면 종일 · 요일을 빼면 오늘" aria-label="구글 캘린더에 일정 추가"></form><p class="hint">요일 시각 내용 · 금 14 회의 · 목 9:30-11 스터디 · 시각 없으면 종일</p><p class="dmsg wevm" aria-live="polite"></p>';
 $('#mtk').innerHTML=TK;$('#mev').innerHTML='<div class="tkh"><span>이번 주 일정</span></div>'+WEV;
-let h='<div class="gut" aria-hidden="true"><div class="ghd"></div>'+HRS.map(x=>`<div class="gh">${x>12?x-12:x}</div>`).join('')+'</div>';
+let h='<div class="gut" aria-hidden="true"><div class="ghd"></div>'+HRS.map(x=>`<div class="gh">${x}</div>`).join('')+'</div>';
 h+='<div class="lcol"><div class="gbox wbox"><div class="glab">이번 주 일정</div>'+WEV+'</div><div class="lbody">'+TK+'<div class="tkh mlab"><span>MEMO</span></div><textarea class="memo" data-k="memo" aria-label="메모"></textarea></div></div>';
 for(let i=0;i<7;i++){
  h+=`<div class="day" id="day${i}"><div class="hd" title="눌러서 이날 일지 열기"><span class="dk">${DK[i]}</span><span class="dn" id="dn${i}"></span><span class="dw">${DN[i]}</span><span class="alld" id="ad${i}"></span></div>`;
  for(let j=0;j<3;j++)h+=`<div class="td b${j+1}${j?'':' first'}"><input type="checkbox" data-k="d${i}c${j}" aria-label="${DK[i]}요일 할 일 ${j+1} 완료"><input data-k="d${i}t${j}" data-r="${j}" data-c="${i}" aria-label="${DK[i]}요일 할 일 ${j+1}"></div>`;
- HRS.forEach((x,xi)=>{h+=`<div class="hr"><span class="hl">${x>12?x-12:x}</span><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-k="d${i}h${x}" data-r="${3+xi}" data-c="${i}" aria-label="${DK[i]}요일 ${x}시"></textarea></div>`});
+ HRS.forEach((x,xi)=>{h+=`<div class="hr"><span class="hl">${x}</span><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-k="d${i}h${x}" data-r="${3+xi}" data-c="${i}" aria-label="${DK[i]}요일 ${x}시"></textarea></div>`});
  h+='</div>';
 }
 sheet.innerHTML=h;
@@ -585,7 +688,7 @@ $('#dayView').innerHTML=`<header class="bar">
     <form class="tka dump"><input maxlength="500" placeholder="추가" aria-label="구글 Tasks에 할 일 추가"></form><ul class="tkl dtk"></ul></section>
   </div>
   <section class="dsec"><div class="dlab" title="Plan은 주간 화면 시간 칸과 같은 칸">시간표</div>
-   <div class="dtt" id="dtt"><span class="th"></span><span class="th">Plan<small>계획</small></span><span class="th">Do<small>실행</small></span><span class="th see" title="누를 때마다 ○ → △ → ✕ → 빈칸">See</span>${HRS.map((x,i)=>`<span class="hx"><b>${x>12?x-12:x}</b></span><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-hx="${x}" data-r="${i}" data-c="0" aria-label="${x}시 계획"></textarea><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-dk="a${x}" data-r="${i}" data-c="1" aria-label="${x}시 실행"></textarea><button class="mk" data-dk2="e${x}" title="${x}시 평가" aria-label="${x}시 평가"></button>`).join('')}</div>
+   <div class="dtt" id="dtt"><span class="th"></span><span class="th">Plan<small>계획</small></span><span class="th">Do<small>실행</small></span><span class="th see" title="누를 때마다 ○ → △ → ✕ → 빈칸">See</span>${HRS.map((x,i)=>`<span class="hx"><b>${x}</b></span><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-hx="${x}" data-r="${i}" data-c="0" aria-label="${x}시 계획"></textarea><textarea class="cx" rows="1" wrap="off" spellcheck="false" data-dk="a${x}" data-r="${i}" data-c="1" aria-label="${x}시 실행"></textarea><button class="mk" data-dk2="e${x}" title="${x}시 평가" aria-label="${x}시 평가"></button>`).join('')}</div>
   </section>
   <div>
    <section class="dsec sm"><div class="dlab">공부 <span><b id="sTot"></b><button class="lnk dl" id="sImp" hidden>지난 과목 불러오기</button></span></div><div id="study"></div><p class="dmsg" id="sMsg"></p></section>
@@ -705,7 +808,7 @@ function autos(){for(const t of $$('textarea.grow')){t.style.height='auto';t.sty
 function paint(){
  const a=document.activeElement;
  for(const el of $$('[data-k]')){if(el===a&&el.type!=='checkbox'&&el.tagName!=='BUTTON')continue;put(el,S[el.dataset.k])}
- autos();refreshImport();
+ autos();refreshImport();paintBlocks();
 }
 function refreshImport(){imp.hidden=!!(S.c0||S.c1||S.c2);imp.textContent='지난 주 챌린지 불러오기'}
 const busy=()=>dirty||timer||inflight;
@@ -717,6 +820,7 @@ function set(k,v,src){
  if(src&&src.closest&&(src.tagName==='INPUT'||src.tagName==='TEXTAREA')&&src.closest('#sheet')){if(v&&v!==true)src.title=v;else src.removeAttribute('title')}
  if(src.type==='checkbox')src.closest('.td,.cl').classList.toggle('done',!!v);
  if(/^c\d$/.test(k))refreshImport();
+ if(isCellK(k)){if(!v)delete S[lkOf(k)];paintBlocks()}
  saveLocal(curKey,S,editAt,false);
  status('saving');clearTimeout(timer);timer=setTimeout(commit,1000);
 }
@@ -845,31 +949,33 @@ const FCX=document.createElement('canvas').getContext('2d');
 function fitCell(el){
  if(!el||!el.offsetParent)return;
  const m=cxMetrics(el);if(!m)return;
- const v=el.value||'',two=v.includes('\n'),lh=1.18,MIN=8.5,MIN1=10.5;
- el.classList.remove('wrapv');el.style.paddingTop='0px';
+ const v=el.value||'',two=v.includes('\n'),base=m.base,MIN=Math.max(8.5,base-1.5),ins=(el.classList.contains('tkb')||el.classList.contains('ev')||el.parentNode.classList.contains('ev'))?3:0,L2=(m.H-2-2*ins)/2;   // 블록이면 위아래 여백 안에서 두 줄
+ el.classList.remove('wrapv');el.style.paddingTop='0px';el.style.lineHeight='';el.style.fontSize=base+'px';
  const cs=getComputedStyle(el),avail=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-1,font=cs.fontWeight+' %s '+cs.fontFamily,rows=v.split('\n');
- const fitsW=()=>{FCX.font=font.replace('%s',el.style.fontSize);return rows.every(r=>FCX.measureText(r).width<=avail)};   // 글자 폭을 직접 재서 잘림 없이
+ const fitsW=()=>{FCX.font=font.replace('%s',el.style.fontSize);return rows.every(r=>FCX.measureText(r).width<=avail)};
  const search=(lo,hi,ok)=>{for(let i=0;i<6;i++){const mid=(lo+hi)/2;el.style.fontSize=mid+'px';if(ok())lo=mid;else hi=mid}el.style.fontSize=lo+'px';return lo};
- const wrap=()=>{                                  // 칸 폭 안에서 줄바꿈해 담기
-  el.classList.add('wrapv');
-  const hi=Math.min(m.base,(m.H-2)/(2*lh)),ok=()=>el.scrollHeight<=el.clientHeight+1;
-  el.style.fontSize=hi+'px';return ok()?hi:search(MIN,hi,ok);
- };
- let lines=two?2:1,fs=Math.min(m.base,(m.H-2)/(lines*lh));
- el.style.fontSize=fs+'px';
- if(v&&!fitsW()){
-  if(two){fs=search(MIN,fs,fitsW);if(!fitsW())fs=wrap()}
-  else{
-   el.style.fontSize=MIN1+'px';
-   if(fitsW())fs=search(MIN1,fs,fitsW);          // 한 줄로 조금만 줄이면 되면 한 줄
-   else if(!/\s/.test(v.trim())&&(el.style.fontSize=MIN+'px',fitsW()))fs=search(MIN,MIN1,fitsW);   // 띄어쓰기 없는 한 단어는 글자 중간에서 자르지 않음
-   else fs=wrap();                                 // 아니면 두 줄로 나눠 담기
+ const h0=()=>{el.style.height='0px';const h=el.scrollHeight;el.style.height='';return h};
+ // 두 줄: 줄 높이를 칸의 절반으로 → 셋째 줄은 칸 밖이라 안 보임
+ const twoLines=()=>{el.style.lineHeight=L2+'px';el.style.paddingTop=(1+ins)+'px';el.classList.add('two')};
+ const cap=ins?Math.min(base,L2/1.12):base;   // 블록 안 두 줄은 줄 간격에 맞게 글씨를 맞춤
+ el.classList.remove('two');
+ if(el._ov)el._ov.hidden=!!v.trim();
+ if(!v){el.style.paddingTop=Math.max(0,(m.H-base*1.18)/2)+'px';return}
+ const oneLine=el.classList.contains('tkb')&&!(el.closest('#sheet')&&matchMedia('(max-width:600px)').matches);   // 블록 글씨는 블록 밖으로 안 나가게 한 줄
+ if(two){twoLines();el.style.fontSize=cap+'px';if(!fitsW())search(Math.min(MIN,cap),cap,fitsW);return}
+ let fs=base;
+ if(oneLine&&!two){if(!fitsW())fs=search(MIN,base,fitsW);el.style.paddingTop=Math.max(0,(m.H-fs*1.18)/2)+'px';return}
+ if(!fitsW()){
+  el.style.fontSize=MIN+'px';
+  if(fitsW())fs=search(MIN,base,fitsW);            // 조금만 줄이면 한 줄
+  else{                                             // 칸 폭에서 두 줄로
+   el.classList.add('wrapv');twoLines();el.style.fontSize=cap+'px';
+   const ok=()=>h0()<=2*L2+1;
+   if(!ok())search(Math.min(MIN,cap),cap,ok);                    // 그래도 넘치면 조금만 줄이고 나머지는 잘림
+   return;
   }
  }
- let ch=lines*fs*lh;
- if(el.classList.contains('wrapv')){el.style.height='0px';ch=el.scrollHeight;el.style.height='';lines=Math.max(2,Math.round(ch/(fs*lh)))}
- el.style.paddingTop=Math.max(0,(m.H-ch)/2)+'px';
- el.classList.toggle('two',lines>=2);
+ el.style.paddingTop=Math.max(0,(m.H-fs*1.18)/2)+'px';
 }
 function fitText(el,min){
  el.style.fontSize='';el.style.letterSpacing='';
@@ -970,8 +1076,14 @@ function loadExt(){
   paintTasks();
  },()=>{if(!TKS){TKERR='ERR';paintTasks()}});
 }
+function evSpan(v,ds,de){
+ const e=new Date(v.e),end=e.getHours()===0&&e.getMinutes()===0&&v.e>v.s?'24:00':hm(v.e);
+ return (v.s>=ds?hm(v.s):'')+'~'+(v.e<=de?end:'');
+}
 function paintEvents(){
- for(const c of $$('.hr.ev')){c.classList.remove('ev');c.style.removeProperty('--evc');c.removeAttribute('title');c.querySelector('textarea,input').placeholder='';fitCell(c.querySelector('textarea.cx'))}
+ for(const t of $$('#sheet .evt,#sheet .evn'))t.remove();
+ for(const t of $$('#sheet textarea.cx'))t._ov=null;
+ for(const c of $$('.hr.ev')){c.classList.remove('ev','evs','eve','evtm');c.style.removeProperty('--evc');c.removeAttribute('title');c.querySelector('textarea,input').placeholder='';fitCell(c.querySelector('textarea.cx'))}
  for(let i=0;i<7;i++){const a=$('#ad'+i);a.textContent='';a.removeAttribute('title')}
  if(!Array.isArray(EV)||!wk)return;
  const y=wk.getFullYear(),mo=wk.getMonth(),d0=wk.getDate(),allDay=[[],[],[],[],[],[],[]];
@@ -981,17 +1093,26 @@ function paintEvents(){
   for(let i=0;i<7;i++){
    const ds=new Date(y,mo,d0+i).getTime(),de=new Date(y,mo,d0+i+1).getTime();
    if(v.a){if(v.s<de&&v.e>ds)allDay[i].push(title);continue}
-   let first=true;
+   let first=true,last=null;
+   const tm=evSpan(v,ds,de);
    for(const hh of HRS){
     const cs=new Date(y,mo,d0+i,hh).getTime(),ce=new Date(y,mo,d0+i,hh+1).getTime();
     if(!(v.s<ce&&v.e>cs))continue;
     const inp=sheet.querySelector(`[data-k="d${i}h${hh}"]`),cell=inp.parentNode;
-    const label=(v.s>=ds?hm(v.s)+' ':'… ')+title;
     cell.classList.add('ev');
     if(!cell.style.getPropertyValue('--evc'))cell.style.setProperty('--evc',color);
-    if(first){inp.placeholder=inp.placeholder?inp.placeholder+' · '+label:label;cell.title=cell.title?cell.title+'\n'+label:label}
-    first=false;
+    if(first){
+     cell.classList.add('evs');
+     cell.title=(cell.title?cell.title+'\n':'')+tm+' '+title;
+     if(inp._ov)inp._ov.textContent+=' · '+title;
+     else{
+      const t=document.createElement('span');t.className='evt';t.textContent=tm;cell.appendChild(t);cell.classList.add('evtm');
+      const o=document.createElement('span');o.className='evn tm';o.textContent=title;cell.appendChild(o);inp._ov=o;fitCell(inp);
+     }
+    }
+    first=false;last=cell;
    }
+   if(last)last.classList.add('eve');
   }
  }
  for(let i=0;i<7;i++)if(allDay[i].length){const a=$('#ad'+i);a.textContent=allDay[i][0]+(allDay[i].length>1?` +${allDay[i].length-1}`:'');a.title=allDay[i].join('\n')}
@@ -1067,15 +1188,25 @@ function paintTasks(){
    for(const t of its.filter(t=>!t.parent||!ids.has(t.parent)).sort(byPos)){add(t,false);for(const ch of its.filter(x=>x.parent===t.id).sort(byPos))add(ch,true)}
   }
  }
- paintDayTasks();paintDayReview();fitTasksSoon();
+ paintDayTasks();paintDayReview();fitTasksSoon();paintBlocks();
 }
 function taskLi(t,sub,today){
  const li=document.createElement('li');li.className='ti'+(sub?' sub':'')+(isDone(t)?' done':'');li.draggable=true;
  const cb=document.createElement('input');cb.type='checkbox';cb.checked=isDone(t);cb.dataset.tid=t.id;cb.dataset.tl=t.list;cb.setAttribute('aria-label','완료: '+t.title);
  const sp=document.createElement('span');sp.textContent=t.title;sp.title=t.title;if(!t.rv)sp.className='tkt';
  li.append(cb,sp);
- if(/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')){const em=document.createElement('em');em.textContent=`${+t.due.slice(5,7)}/${+t.due.slice(8,10)}`;if(t.due<today)em.className='over';li.appendChild(em)}
+ if(/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')){const em=document.createElement('em'),dl=dueLabel(t.due,today);em.textContent=dl.t;if(dl.c)em.className=dl.c;em.dataset.d=t.due;if(!t.rv){em.classList.add('tkd');em.title=`${dl.full} · 눌러서 날짜 바꾸기`}else em.title=dl.full;li.appendChild(em)}
  return li;
+}
+// 지난 날짜는 빨강, 오늘·내일은 글자로, 일주일 안은 요일로
+function dueLabel(due,today){
+ const md=`${+due.slice(5,7)}/${+due.slice(8,10)}`,dd=new Date(+due.slice(0,4),+due.slice(5,7)-1,+due.slice(8,10)),wd=DK[(dd.getDay()+6)%7],full=`${md}(${wd})`;
+ if(due<today)return {t:md,c:'over',full};
+ const td=new Date(+today.slice(0,4),+today.slice(5,7)-1,+today.slice(8,10)),n=Math.round((dd-td)/864e5);
+ if(n===0)return {t:'오늘',c:'dTdy',full};
+ if(n===1)return {t:'내일',c:'dTmr',full};
+ if(n<7)return {t:wd+'요일',c:'dWk',full};
+ return {t:md,c:'',full};
 }
 function toggleTask(list,id,on){
  const prev=OVR.has(id)?OVR.get(id):null;OVR.set(id,on);paintTasks();
@@ -1243,7 +1374,9 @@ function mergeDayHalf(){
 function paintDayEvents(){
  if(!dDate)return;
  const ul=$('#dEv'),keepList=!!(EDIT&&EDIT.scope==='d');if(!keepList)ul.textContent='';
- for(const inp of $$('#dtt .ev')){inp.classList.remove('ev');inp.placeholder='';inp.style.removeProperty('--evc');inp.removeAttribute('title')}
+ for(const t of $$('#dtt .evt,#dtt .evn'))t.remove();
+ for(const t of $$('#dtt textarea.cx'))t._ov=null;
+ for(const inp of $$('#dtt .ev')){inp.classList.remove('ev','evs','eve','evtm');inp.placeholder='';inp.style.removeProperty('--evc');inp.removeAttribute('title');fitCell(inp)}
  const y=dDate.getFullYear(),mo=dDate.getMonth(),dd=dDate.getDate(),ds=new Date(y,mo,dd).getTime(),de=new Date(y,mo,dd+1).getTime();
  const evs=(Array.isArray(EV)?EV:[]).filter(v=>v&&typeof v.s==='number'&&typeof v.e==='number'&&v.s<de&&v.e>ds).sort((a,b)=>(b.a?1:0)-(a.a?1:0)||a.s-b.s);
  if(!keepList&&!evs.length&&!HAS){const li=document.createElement('li');li.className='tkm';li.textContent='구글에 연결되면 일정이 여기 보여요.';ul.appendChild(li)}
@@ -1254,15 +1387,26 @@ function paintDayEvents(){
    bar.style.background=color;em.textContent=v.a?'종일':(v.s>=ds?hm(v.s):'…');sp.textContent=title;markEvRow(li,v,'d');li.append(bar,em,sp);ul.appendChild(li);
   }
   if(v.a)continue;
-  let first=true;
+  let first=true,last=null;
+  const tm=evSpan(v,ds,de);
   for(const hh of HRS){
    const cs=new Date(y,mo,dd,hh).getTime(),ce=new Date(y,mo,dd,hh+1).getTime();
    if(!(v.s<ce&&v.e>cs))continue;
    const inp=$(`#dtt [data-hx="${hh}"]`);
    inp.classList.add('ev');if(!inp.style.getPropertyValue('--evc'))inp.style.setProperty('--evc',color);
-   if(first){const lb=(v.s>=ds?hm(v.s)+' ':'… ')+title;inp.placeholder=inp.placeholder?inp.placeholder+' · '+lb:lb;inp.title=inp.title?inp.title+'\n'+lb:lb}
-   first=false;
+   if(first){
+    inp.classList.add('evs');
+    inp.title=(inp.title?inp.title+'\n':'')+tm+' '+title;
+    if(inp._ov)inp._ov.textContent+=' · '+title;
+    else{
+     const r=HRS.indexOf(hh)+2,at=e=>{e.style.gridRow=`${r} / ${r+1}`;e.style.gridColumn='2 / 3';$('#dtt').appendChild(e)};
+     const t=document.createElement('span');t.className='evt';t.textContent=tm;at(t);inp.classList.add('evtm');
+     const o=document.createElement('span');o.className='evn tm';o.textContent=title;at(o);inp._ov=o;fitCell(inp);
+    }
+   }
+   first=false;last=inp;
   }
+  if(last)last.classList.add('eve');
  }
 }
 
@@ -1370,8 +1514,10 @@ document.addEventListener('drop',e=>{
  e.preventDefault();clearOver();
  let d={};try{d=JSON.parse(e.dataTransfer.getData(DT))||{}}catch(_){}
  const t=String(d.t||'').trim();if(!t)return;
+ const ek=el.dataset.k||'',blk=isCellK(ek)&&!el.value.trim()&&d.id&&d.l;
  el.value=el.classList.contains('cx')?joinCell(el.value.trim(),t):joinV(el.value.trim(),t);
  el.dispatchEvent(new Event('input',{bubbles:true}));
+ if(blk){dropBlocks(d.id,t,ek);set(lkOf(ek),d.l+'|'+d.id,{});paintBlocks()}   // 같은 할 일 블록은 한 곳에만
  el.classList.add('dropped');setTimeout(()=>el.classList.remove('dropped'),900);
  // 놓은 칸의 날짜로 구글 Tasks 마감일도 옮김
  const m=/^d(\d)[ht]/.exec(el.dataset.k||'');
@@ -1403,6 +1549,7 @@ document.addEventListener('pointerdown',e=>{lastPT=e.pointerType},true);
 document.addEventListener('mousedown',e=>{
  if(lastPT!=='mouse'||e.button!==0)return;
  const el=e.target.closest&&e.target.closest('textarea.cx');
+ if(el&&inIcon(el,e.clientX)){e.preventDefault();return}   // 블록의 동그라미 → 완료 (click에서 처리)
  if(!el||!el.value.trim()||document.activeElement===el)return;
  e.preventDefault();
  CD={el,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null};
@@ -1425,51 +1572,132 @@ document.addEventListener('mouseup',e=>{
  d.el.classList.remove('dragsrc');if(d.ghost)d.ghost.remove();document.documentElement.style.cursor='';
  const t=d.over;if(!t)return;t.classList.remove('dropok');
  const text=d.el.value.trim(),copy=e.ctrlKey||e.metaKey||e.altKey;
+ const sk=d.el.dataset.k||'',tk=t.dataset.k||'',L=copy?null:linkOf(sk),tEmpty=!t.value.trim();
  t.value=t.classList.contains('cx')?joinCell(t.value.trim(),text):joinV(t.value.trim(),text.replace(/\n/g,' / '));
  t.dispatchEvent(new Event('input',{bubbles:true}));
  if(!copy){d.el.value='';d.el.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(L){
+  if(isCellK(tk)&&tEmpty)set(lkOf(tk),L.l+'|'+L.id,{});   // 빈 칸으로 옮기면 블록 그대로
+  const from=keyDay(sk),to=tk?keyDay(tk):dDate,it=taskById(L.id);
+  if(from&&to&&keyOf(from)!==keyOf(to))moveTaskDue(L.l,L.id,keyOf(to),it?it.title:text);   // 다른 날로 → 마감일도
+  paintBlocks();
+ }
  t.classList.add('dropped');setTimeout(()=>t.classList.remove('dropped'),900);
 });
 window.addEventListener('blur',()=>{if(CD){if(CD.ghost)CD.ghost.remove();CD.el.classList.remove('dragsrc');if(CD.over)CD.over.classList.remove('dropok');CD=null;document.documentElement.style.cursor=''}});
 
+// ===================== 시간표의 할 일 블록 =====================
+// 할 일을 빈 시간표 칸에 끌어 넣으면 그 칸이 블록이 됨. 칸 d3h9의 연결은 l3h9 = '목록ID|할일ID' 로 주간 기록에 같이 저장.
+// 블록을 다른 날로 옮기면 구글 Tasks 마감일도 그날로, 목록에서 날짜를 바꾸면 블록도 그날 같은 시각으로 옮겨감.
+const isCellK=k=>/^d\dh\d+$/.test(k||'');
+const lkOf=k=>'l'+k.slice(1);
+function linkOf(k){const v=isCellK(k)?S[lkOf(k)]:'';if(!v)return null;const i=v.indexOf('|');return i>0?{l:v.slice(0,i),id:v.slice(i+1)}:null}
+const taskById=id=>TKS&&Array.isArray(TKS.items)?TKS.items.find(x=>x.id===id):null;
+const keyDay=k=>{const m=/^d(\d)[ht]/.exec(k||'');return m&&wk?addD(wk,+m[1]):null};
+function paintBlocks(){
+ for(const el of $$('textarea.cx[data-k]')){
+  const k=el.dataset.k;if(!isCellK(k))continue;
+  const L=el.value.trim()?linkOf(k):null,t=L&&taskById(L.id),was=el.classList.contains('tkb');
+  const done=!!L&&(t?isDone(t):OVR.get(L.id)===true);
+  el.classList.toggle('tkb',!!L);el.classList.toggle('tkdone',done);
+  if(L){const due=t&&/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?` · ${+t.due.slice(5,7)}/${+t.due.slice(8,10)}`:'';el.title=`할 일 · ${t?t.title:el.value.trim()}${due}\n동그라미를 누르면 ${done?'완료 취소':'완료'}`}
+  else if(was){if(el.closest('#sheet')&&el.value)el.title=el.value;else el.removeAttribute('title')}
+  if(was!==!!L)fitCell(el);
+ }
+}
+// 이 주에 있는 그 할 일의 블록들: 날짜가 바뀌면 같은 시각 그날로 옮기고, 이 주 밖이거나 날짜가 없어지면 블록을 뺌
+function followDue(id,nd,title,except){
+ for(const lk of Object.keys(S)){
+  if(!/^l\dh\d+$/.test(lk)||!String(S[lk]).endsWith('|'+id))continue;
+  const ck='d'+lk.slice(1);if(ck===except)continue;
+  const i=+ck[1],h=ck.slice(3),val=S[ck]||'',link=S[lk];
+  if(nd&&keyOf(addD(wk,i))===nd)continue;
+  const j=nd?[0,1,2,3,4,5,6].find(x=>keyOf(addD(wk,x))===nd):undefined;
+  if(j!==undefined){
+   const nk=`d${j}h${h}`;
+   if(!(S[nk]||'').trim()){set(nk,val,{});set(ck,'',{});set(lkOf(nk),link,{})}
+   else set(lk,'',{});                       // 그 시각이 차 있으면 연결만 풀고 글은 둠
+  }
+  else if(val.trim()===title)set(ck,'',{});  // 블록 글 그대로면 칸을 비움
+  else set(lk,'',{});
+ }
+ paintBlocks();
+}
+const dropBlocks=(id,title,except)=>followDue(id,'',title,except);
+function renameBlocks(id,old,nw){
+ for(const lk of Object.keys(S)){
+  if(!/^l\dh\d+$/.test(lk)||!String(S[lk]).endsWith('|'+id))continue;
+  const ck='d'+lk.slice(1);if((S[ck]||'').trim()===old)set(ck,nw,{});
+ }
+}
+function inIcon(el,x){
+ if(!el.classList.contains('tkb'))return false;
+ if(el.closest('#sheet')&&matchMedia('(max-width:600px)').matches)return false;
+ const r=el.getBoundingClientRect(),ox=x-r.left;   // 블록 오른쪽 끝 동그라미
+ return ox>=r.width-27&&ox<=r.width-2;
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest&&e.target.closest('textarea.cx.tkb');if(!el||!inIcon(el,e.clientX))return;
+ const L=linkOf(el.dataset.k);if(!L)return;
+ e.preventDefault();if(document.activeElement===el)el.blur();
+ if(!HAS)return;
+ const t=taskById(L.id);toggleTask(L.l,L.id,!(t?isDone(t):el.classList.contains('tkdone')));
+});
+
 // ===================== 할 일 이름 고치기 · 지우기 =====================
 // 할 일 이름을 누르면 그 자리에서 고치고 Enter. Esc는 취소. 옆 '삭제'를 두 번 누르면 지워져요. (복습 항목 제외)
+// 날짜(12/4)를 누르면 날짜 칸이 바로 열림. 이름을 눌러도 아래에 날짜 칸이 같이 나옴.
 document.addEventListener('click',e=>{
- const sp=e.target.closest('.ti > span.tkt');if(!sp||TEDIT||!HAS)return;
- const li=sp.closest('li.ti'),cb=li&&li.querySelector('input[data-tid]');if(!cb)return;
+ const hit=e.target.closest('.ti > span.tkt, .ti > em.tkd');if(!hit||TEDIT||!HAS)return;
+ const li=hit.closest('li.ti'),cb=li&&li.querySelector('input[data-tid]'),sp=li&&li.querySelector(':scope > span.tkt');if(!cb||!sp)return;
  const t=TKS&&Array.isArray(TKS.items)?TKS.items.find(x=>x.id===cb.dataset.tid):null;if(!t)return;
  const f=document.createElement('form');f.className='tkedit';
  const inp=document.createElement('input');inp.value=t.title;inp.maxLength=500;inp.spellcheck=false;inp.autocomplete='off';inp.setAttribute('aria-label','할 일 이름 고치기');
+ const dt=document.createElement('input');dt.type='date';dt.className='tkdate';dt.value=/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?t.due:'';dt.title='마감일 (지우면 날짜 없음)';dt.setAttribute('aria-label','마감일');
  const del=document.createElement('button');del.type='button';del.className='tkdel';del.textContent='삭제';
- f.append(inp,del);sp.replaceWith(f);
- const em=li.querySelector('em');if(em)em.hidden=true;
+ f.append(inp,dt,del);sp.replaceWith(f);
+ const em=li.querySelector(':scope > em');if(em)em.hidden=true;
  li.draggable=false;li.classList.add('editing');
- TEDIT={li,t,inp,list:cb.dataset.tl,id:cb.dataset.tid,orig:t.title};
- inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+ TEDIT={li,t,inp,dt,list:cb.dataset.tl,id:cb.dataset.tid,orig:t.title,origDue:dt.value,kt:0};
+ if(hit.tagName==='EM'){dt.focus();try{dt.showPicker()}catch(_){}}
+ else{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
 });
+// 달력에서 고르면 바로 저장 (키보드로 치는 중이면 Enter나 다른 곳을 누를 때 저장)
+document.addEventListener('keydown',e=>{if(TEDIT&&e.target===TEDIT.dt){TEDIT.kt=Date.now();if(e.key==='Escape'){e.preventDefault();endTaskEdit()}}});
+document.addEventListener('change',e=>{if(TEDIT&&e.target===TEDIT.dt&&Date.now()-TEDIT.kt>1000)saveTaskEdit()});
 function endTaskEdit(){TEDIT=null;paintTasks()}
 function saveTaskEdit(){
  const E=TEDIT;if(!E||E.busy)return;
- const v=E.inp.value.trim();
- if(!v||v===E.orig)return endTaskEdit();
- E.busy=true;E.inp.disabled=true;
- call('renameTask',E.list,E.id,v).then(()=>{E.t.title=v;TEDIT=null;paintTasks();loadExt()},
-  ()=>{E.busy=false;E.inp.disabled=false;E.inp.classList.add('bad');E.inp.focus()});
+ const v=E.inp.value.trim(),nd=E.dt?E.dt.value||'':E.origDue||'';
+ const rn=!!v&&v!==E.orig,dd=nd!==(E.origDue||'');
+ if(!rn&&!dd)return endTaskEdit();
+ E.busy=true;E.inp.disabled=true;if(E.dt)E.dt.disabled=true;
+ const jobs=[];
+ if(rn)jobs.push(call('renameTask',E.list,E.id,v));
+ if(dd)jobs.push(call('setTaskDue',E.list,E.id,nd));
+ Promise.all(jobs).then(()=>{
+  const title=rn?v:E.orig;
+  if(rn){renameBlocks(E.id,E.orig,v);E.t.title=v}
+  if(dd){E.t.due=nd;followDue(E.id,nd,title);tkNote(nd?`마감일을 ${+nd.slice(5,7)}/${+nd.slice(8,10)}로 바꿨어요 · ${title}`:`마감일을 지웠어요 · ${title}`)}
+  TEDIT=null;paintTasks();loadExt();
+ },()=>{E.busy=false;E.inp.disabled=false;if(E.dt)E.dt.disabled=false;(rn?E.inp:E.dt).classList.add('bad');(rn?E.inp:E.dt).focus()});
 }
 document.addEventListener('submit',e=>{if(e.target.classList&&e.target.classList.contains('tkedit')){e.preventDefault();saveTaskEdit()}});
 document.addEventListener('keydown',e=>{if(TEDIT&&e.target===TEDIT.inp&&e.key==='Escape'){e.preventDefault();endTaskEdit()}});
+// (이름 칸과 날짜 칸이 같이 있으면 Enter로 폼이 저절로 제출되지 않아서 직접 저장. 한글 조합 중이면 글자가 들어간 뒤 저장)
+document.addEventListener('keydown',e=>{if(TEDIT&&(e.target===TEDIT.dt||e.target===TEDIT.inp)&&e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229)setTimeout(saveTaskEdit,0);else saveTaskEdit()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('.tkdel');if(!b||!TEDIT)return;e.preventDefault();
  const E=TEDIT;if(E.busy)return;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='삭제할까요?';E.inp.focus();return}
  E.busy=true;E.inp.disabled=true;
- call('deleteTask',E.list,E.id).then(()=>{if(TKS&&Array.isArray(TKS.items))TKS.items=TKS.items.filter(x=>x.id!==E.id&&x.parent!==E.id);TEDIT=null;paintTasks();loadExt()},
+ call('deleteTask',E.list,E.id).then(()=>{if(TKS&&Array.isArray(TKS.items))TKS.items=TKS.items.filter(x=>x.id!==E.id&&x.parent!==E.id);dropBlocks(E.id,E.orig);TEDIT=null;paintTasks();loadExt()},
   ()=>{E.busy=false;E.inp.disabled=false;b.dataset.sure='';b.textContent='삭제'});
 });
 document.addEventListener('focusout',e=>{
- if(!TEDIT||e.target!==TEDIT.inp||TEDIT.busy)return;
+ if(!TEDIT||(e.target!==TEDIT.inp&&e.target!==TEDIT.dt)||TEDIT.busy)return;
  const to=e.relatedTarget;if(to&&TEDIT.li.contains(to))return;
- setTimeout(()=>{if(TEDIT&&!TEDIT.busy&&document.activeElement!==TEDIT.inp){TEDIT.inp.value.trim()===TEDIT.orig?endTaskEdit():saveTaskEdit()}},120);
+ setTimeout(()=>{if(TEDIT&&!TEDIT.busy&&!TEDIT.li.contains(document.activeElement))saveTaskEdit()},150);
 });
 
 // ===================== 일정 수정 · 삭제 =====================
@@ -1826,7 +2054,7 @@ function printView(which){
  const title=day?`${$('#dTitle').textContent} 일일 일지`:`${$('#wk').textContent} 주간 플래너 (${$('#rg').textContent})`;
  const land=!day,W0=land?1062:733,H0=land?733:1062,WMIN=land?1250:1000;
  const pcss=`@page{size:A4 ${land?'landscape':'portrait'};margin:8mm}
-:root{color-scheme:light!important;--lw:190px;--rh:20px;--hrh:27px;--ch:22px}
+:root{color-scheme:light!important;--lw:190px;--rh:20px;--hrh:27px;--ch:22px;--line:#b4b2ad;--hair:#d9d7d2}
 html,body{margin:0;background:#fff}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #pr{max-width:none;margin:0;padding:0;transform-origin:0 0}
@@ -1854,7 +2082,7 @@ function cells(){var cs=P.querySelectorAll('.ptx.cx');for(var i=0;i<cs.length;i+
 function fit(){var z=Math.min(1,W0/WMIN);P.style.zoom=1;P.style.width=(W0/z)+'px';cells();var H=P.scrollHeight;z=Math.min(z,(H0-6)/H);P.style.width=(W0/z)+'px';P.style.zoom=z;}
 function go(){fit();setTimeout(function(){window.focus();window.print()},250)}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(go,150)});})();`;
- const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${escH(title)}</title><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet"><style>${css}\n${pcss}</style></head><body>${clone.outerHTML}<script>${fit}<\/script></body></html>`;
+ const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${escH(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap"><style>${css}\n${pcss}</style></head><body>${clone.outerHTML}<script>${fit}<\/script></body></html>`;
  let w=null;try{w=window.open('','_blank')}catch(e){}
  if(!w){status('fail');for(const e of $$('.st'))e.textContent='팝업이 막혀 있어요. 이 사이트의 팝업을 허용해주세요';return}
  w.document.open();w.document.write(html);w.document.close();
