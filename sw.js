@@ -1,6 +1,6 @@
 // 주간 플래너 앱: 화면 파일을 기기에 보관해서 바로 열고, 인터넷이 없어도 열리게 해요.
 // 저장·캘린더·Tasks 요청(script.google.com)은 건드리지 않아요.
-const CACHE = 'planner-v14';
+const CACHE = 'planner-v15';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './qr.js'];
 
 self.addEventListener('install', e => {
