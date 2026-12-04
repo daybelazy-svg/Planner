@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주간 플래너</title>
-<meta name="app-version" content="202612041120">
+<meta name="app-version" content="202612041420">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#efeeeb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
@@ -1113,7 +1113,7 @@ function loadExt(){
  if(!HAS)return;
  call('getExternal',k).then(r=>{
   if(!r)return;
-  if(r.tasks){TKS=r.tasks;TKERR='';OVR.clear();try{localStorage.setItem('ext:tasks',JSON.stringify(TKS))}catch(e){}}
+  if(r.tasks){TKS=r.tasks;TKERR='';for(const [id,on] of [...OVR]){const t=Array.isArray(TKS.items)?TKS.items.find(x=>x.id===id):null;if(t?!!t.done===on:!on)OVR.delete(id)}try{localStorage.setItem('ext:tasks',JSON.stringify(TKS))}catch(e){}}
   else TKERR=(r.err&&r.err.tasks)||'ERR';
   if(k===curKey&&r.events){EV=r.events;try{localStorage.setItem('ext:'+k,JSON.stringify(EV))}catch(e){}paintEvents()}
   paintTasks();
@@ -1198,7 +1198,7 @@ function tkMsg(){
 function dayDue(){
  if(!dDate||!TKS||!Array.isArray(TKS.items))return [];
  const today=keyOf(new Date()),isToday=dKey===today;
- return TKS.items.filter(t=>!t.rv&&(t.due===dKey||(isToday&&t.due&&t.due<today))).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+ return TKS.items.filter(t=>!t.rv&&!(t.done&&!OVR.has(t.id))&&(t.due===dKey||(isToday&&t.due&&t.due<today))).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
 }
 function paintDayTasks(){
  if(!dDate)return;
@@ -1220,7 +1220,7 @@ function paintTasks(){
   const note=t=>{const li=document.createElement('li');li.className='tkm';li.textContent=t;ul.appendChild(li)};
   if(!TKS||TKERR&&TKERR!=='LOCAL'&&!TKS.items){note(tkMsg());continue}
   const skip=ul.classList.contains('dtk')?new Set(dayDue().map(t=>t.id)):null;
-  const items=(Array.isArray(TKS.items)?TKS.items:[]).filter(t=>!t.rv&&!(skip&&skip.has(t.id))),lists=(Array.isArray(TKS.lists)?TKS.lists:[]).filter(l=>l.id!==TKS.rvList);
+  const items=(Array.isArray(TKS.items)?TKS.items:[]).filter(t=>!t.rv&&!(t.done&&!OVR.has(t.id))&&!(skip&&skip.has(t.id))),lists=(Array.isArray(TKS.lists)?TKS.lists:[]).filter(l=>l.id!==TKS.rvList);
   if(!items.length){if(!ul.classList.contains('dtk'))note('할 일이 없어요.');continue}
   const add=(t,sub)=>ul.appendChild(taskLi(t,sub,today));
   const byPos=(a,b)=>String(a.pos).localeCompare(String(b.pos));
