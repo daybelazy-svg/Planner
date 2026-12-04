@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>주간 플래너</title>
-<meta name="app-version" content="202612041420">
+<meta name="app-version" content="202612031501">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#efeeeb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
@@ -598,6 +598,45 @@ textarea.cx.dropok{outline:1.5px dashed var(--tkac);outline-offset:-2px}
 .tkc.evc.fixed{cursor:default}
 .cxghost.evg{background:color-mix(in srgb,var(--evc,#8ab4f8) 18%,var(--paper));box-shadow:inset 3px 0 0 var(--evc,#8ab4f8),0 4px 14px rgba(0,0,0,.12)}
 @media (max-width:600px){#sheet .tkc.evc .evtm{display:none}}
+
+/* 일정 길이 손잡이: 블록 아래 끝 */
+.tkc.evc .evrs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize;z-index:1}
+.tkc.evc .evrs::after{content:'';position:absolute;left:50%;bottom:2px;width:18px;height:2px;margin-left:-9px;border-radius:1px;background:color-mix(in srgb,var(--evc,#8ab4f8) 60%,var(--ink));opacity:0;transition:opacity .15s}
+.tkc.evc:hover .evrs::after,body.rzing .tkc.evc .evrs::after{opacity:.7}
+body.rzing,body.rzing *{cursor:ns-resize!important;user-select:none}
+@media (hover:none){.tkc.evc .evrs{display:none}}
+
+/* 시간표 블록 판: 실제 시각대로 (주간은 그날 첫 칸에 붙여 20칸 높이, 일지는 Plan 열) */
+.blk-layer{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:2;text-align:left}
+.blk-layer.wkl{height:calc(2000% + 20px)}
+#dtt>.blk-layer{top:0;bottom:0;height:auto}
+.blk{position:absolute;pointer-events:auto;box-sizing:border-box;overflow:hidden;border-radius:3px}
+.blk.evb{display:flex;align-items:center;gap:4px;padding:0 6px 0 9px;background:color-mix(in srgb,var(--evc,#8ab4f8) 16%,var(--paper));box-shadow:inset 3px 0 0 var(--evc,#8ab4f8);color:var(--ink);font-size:13px;line-height:1.25;cursor:grab;left:0;right:auto;top:auto;position:absolute;z-index:auto}
+.blk.evb.tall{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;padding-top:4px}
+.blk.evb .tkt{flex:none;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.evb .evtm{flex:none;font-size:9.5px;color:var(--mute);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.evb:not(.tall) .evtm{margin-left:auto;padding-left:4px}
+.blk.evb.fixed{cursor:default}
+.blk.tkg2{display:flex;flex-direction:column;gap:1px}
+.blk.tkg2 .tkc{position:relative;left:auto;right:auto;top:auto;height:auto;flex:1 1 0;min-height:0;padding:0 7px 0 9px;border-radius:0}
+.blk.tkg2 .tkc:first-child{border-radius:3px 3px 0 0}.blk.tkg2 .tkc:last-child{border-radius:0 0 3px 3px}.blk.tkg2 .tkc:only-child{border-radius:3px}
+#sheet .blk.l0.evb,#sheet .blk.l0 .tkc{padding-left:26px}
+.blk.evb.tall .evtm{margin-left:0;padding-left:0;white-space:normal;overflow:visible;text-overflow:clip}
+/* 이름이 먼저 자리 잡고 시각은 남는 폭에 · 긴 일정은 이름을 여러 줄로 */
+.blk.evb:not(.tall) .tkt{flex:0 0 auto;max-width:100%}
+.blk.evb:not(.tall) .evtm{flex:0 1 auto;min-width:0}
+.blk.evb.notm .evtm{display:none}
+.blk.evb.tall .tkt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:keep-all;overflow-wrap:anywhere}
+.blk.evb .evrs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+@media (max-width:600px){
+ #sheet .blk.l0.evb,#sheet .blk.l0 .tkc,#sheet .blk.evb,#sheet .blk .tkc{padding-left:5px;padding-right:2px}
+ #sheet .blk.evb{font-size:10.5px}
+ #sheet .blk.evb .evtm{display:none}
+ #sheet .blk.evb .tkt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2}
+ #sheet .blk.evb:not(.tall) .tkt{-webkit-line-clamp:2}
+ #dtt .blk.evb{font-size:12.5px;padding-left:9px}
+ #dtt .blk.tkg2 .tkc{padding-left:9px}
+}
 </style>
 </head>
 <body spellcheck="false">
@@ -850,12 +889,14 @@ function refreshImport(){imp.hidden=!!(S.c0||S.c1||S.c2);imp.textContent='지난
 const busy=()=>dirty||timer||inflight;
 
 function set(k,v,src){
+ const had=isCellK(k)&&!!String(S[k]||'').trim();
  if(v===''||v===false)delete S[k];else S[k]=v;
  editAt=Date.now();dirty=true;
  for(const el of $$(`[data-k="${k}"]`))if(el!==src)put(el,v);
  if(src&&src.closest&&(src.tagName==='INPUT'||src.tagName==='TEXTAREA')&&src.closest('#sheet')){if(v&&v!==true)src.title=v;else src.removeAttribute('title')}
  if(src.type==='checkbox')src.closest('.td,.cl').classList.toggle('done',!!v);
  if(/^c\d$/.test(k))refreshImport();
+ if(isCellK(k)&&had!==!!String(v||'').trim())layoutSoon();   // 칸 글이 생기거나 없어지면 겹친 블록 자리 다시 나눔
  saveLocal(curKey,S,editAt,false);
  status('saving');clearTimeout(timer);timer=setTimeout(commit,1000);
 }
@@ -982,7 +1023,6 @@ function cxMetrics(el){
 }
 const FCX=document.createElement('canvas').getContext('2d');
 function fitCell(el){
- if(el)layoutChips(el);
  if(!el||!el.offsetParent)return;
  const m=cxMetrics(el);if(!m)return;
  const v=el.value||'',two=v.includes('\n'),base=m.base,MIN=Math.max(8.5,base-1.5),ins=(el.classList.contains('tkb')||el.classList.contains('ev')||el.parentNode.classList.contains('ev'))?3:0,L2=(m.H-2-2*ins)/2;   // 블록이면 위아래 여백 안에서 두 줄
@@ -995,14 +1035,6 @@ function fitCell(el){
  const twoLines=()=>{el.style.lineHeight=L2+'px';el.style.paddingTop=(1+ins)+'px';el.classList.add('two')};
  const cap=ins?Math.min(base,L2/1.12):base;   // 블록 안 두 줄은 줄 간격에 맞게 글씨를 맞춤
  el.classList.remove('two');
- const nC=(el._chips||[]).length+(el._evs||[]).length;
- if(nC){                                            // 블록 아래 한 줄에 칸 글
-  if(!v.trim())return;
-  const rows=nC+1,rh=(m.H-4)/rows,fs=Math.min(base,(rh-1)/1.2);
-  el.style.fontSize=fs+'px';el.style.lineHeight=rh+'px';
-  if(!fitsW())search(Math.min(MIN,fs),fs,fitsW);
-  el.style.paddingTop=(2+nC*rh)+'px';return;
- }
  if(!v){el.style.paddingTop=Math.max(0,(m.H-base*1.18)/2)+'px';return}
  const oneLine=el.classList.contains('tkb')&&!(el.closest('#sheet')&&matchMedia('(max-width:600px)').matches);   // 블록 글씨는 블록 밖으로 안 나가게 한 줄
  if(two){twoLines();el.style.fontSize=cap+'px';if(!fitsW())search(Math.min(MIN,cap),cap,fitsW);return}
@@ -1124,42 +1156,15 @@ function evSpan(v,ds,de){
  return (v.s>=ds?hm(v.s):'')+'~'+(v.e<=de?end:'');
 }
 function paintEvents(){
- for(const c of $$('#sheet .evc'))c.remove();
- const touched=[];
- for(const t of $$('#sheet textarea.cx')){if(t._evs&&t._evs.length)touched.push(t);t._evs=[]}
  for(let i=0;i<7;i++){const a=$('#ad'+i);a.textContent='';a.removeAttribute('title')}
  if(Array.isArray(EV)&&wk){
   const y=wk.getFullYear(),mo=wk.getMonth(),d0=wk.getDate(),allDay=[[],[],[],[],[],[],[]];
-  const evs=EV.filter(v=>v&&typeof v.s==='number'&&typeof v.e==='number').sort((a,b)=>a.s-b.s);
-  for(const v of evs){
-   for(let i=0;i<7;i++){
-    const ds=new Date(y,mo,d0+i).getTime(),de=new Date(y,mo,d0+i+1).getTime();
-    if(v.a){if(v.s<de&&v.e>ds)allDay[i].push(String(v.t||''));continue}
-    evCells(v,ds,de,hh=>new Date(y,mo,d0+i,hh).getTime(),hh=>sheet.querySelector(`[data-k="d${i}h${hh}"]`),false);
-   }
-  }
+  for(const v of EV.filter(v=>v&&v.a&&typeof v.s==='number'&&typeof v.e==='number').sort((a,b)=>a.s-b.s))
+   for(let i=0;i<7;i++){const ds=new Date(y,mo,d0+i).getTime(),de=new Date(y,mo,d0+i+1).getTime();if(v.s<de&&v.e>ds)allDay[i].push(String(v.t||''))}
   for(let i=0;i<7;i++)if(allDay[i].length){const a=$('#ad'+i);a.textContent=allDay[i][0]+(allDay[i].length>1?` +${allDay[i].length-1}`:'');a.title=allDay[i].join('\n')}
  }
- for(const t of $$('#sheet textarea.cx'))if(t._evs.length||touched.includes(t))fitCell(t);
+ layoutAll();
  paintWeekEvents();paintDayEvents();
-}
-// 일정 하나를 그날 시간표 칸들에 블록 줄로: 시작 칸에만 이름·시각, 다음 칸들은 색만 이어짐
-function evCells(v,ds,de,at,cellOf,inDay){
- const color=/^#[0-9a-f]{3,8}$/i.test(v.c||'')?v.c:'#8ab4f8',title=String(v.t||'').slice(0,200),tm=evSpan(v,ds,de);
- const hs=HRS.filter(hh=>v.s<at(hh+1)&&v.e>at(hh));
- hs.forEach((hh,n)=>{
-  const inp=cellOf(hh);if(!inp)return;
-  const c=document.createElement('div');c.className='tkc evc';c.style.setProperty('--evc',color);
-  c.dataset.ck=inp.dataset.k;c.dataset.ev=v.id||'';c.dataset.ci=v.ci||'';
-  if(n>0)c.dataset.ct='1';if(n<hs.length-1)c.dataset.cb='1';
-  const movable=v.w!==false&&!v.r&&!!v.id;if(!movable)c.classList.add('fixed');
-  const sp=document.createElement('span');sp.className='tkt';
-  if(n===0){sp.textContent=title;const t=document.createElement('span');t.className='evtm';t.textContent=tm;c.append(sp,t)}else c.append(sp);
-  c.title=`${tm} ${title}`+(movable?'\n끌어서 다른 칸으로 옮기면 구글 캘린더 시각도 바뀌어요':'\n반복 일정이라 여기서는 못 옮겨요 (구글 캘린더에서)');
-  if(inDay){const r=HRS.indexOf(hh)+2;c.style.gridRow=`${r} / ${r+1}`;c.style.gridColumn='2 / 3';$('#dtt').appendChild(c)}
-  else inp.parentNode.appendChild(c);
-  (inp._evs||(inp._evs=[])).push(c);
- });
 }
 function paintWeekEvents(){
  if(EDIT&&EDIT.scope==='w')return;
@@ -1417,9 +1422,7 @@ function mergeDayHalf(){
 function paintDayEvents(){
  if(!dDate)return;
  const ul=$('#dEv'),keepList=!!(EDIT&&EDIT.scope==='d');if(!keepList)ul.textContent='';
- for(const c of $$('#dtt .evc'))c.remove();
- const touched=[];
- for(const t of $$('#dtt textarea.cx')){if(t._evs&&t._evs.length)touched.push(t);t._evs=[]}
+
  const y=dDate.getFullYear(),mo=dDate.getMonth(),dd=dDate.getDate(),ds=new Date(y,mo,dd).getTime(),de=new Date(y,mo,dd+1).getTime();
  const evs=(Array.isArray(EV)?EV:[]).filter(v=>v&&typeof v.s==='number'&&typeof v.e==='number'&&v.s<de&&v.e>ds).sort((a,b)=>(b.a?1:0)-(a.a?1:0)||a.s-b.s);
  if(!keepList&&!evs.length&&!HAS){const li=document.createElement('li');li.className='tkm';li.textContent='구글에 연결되면 일정이 여기 보여요.';ul.appendChild(li)}
@@ -1430,9 +1433,8 @@ function paintDayEvents(){
    bar.style.background=color;em.textContent=v.a?'종일':(v.s>=ds?hm(v.s):'…');sp.textContent=title;markEvRow(li,v,'d');li.append(bar,em,sp);ul.appendChild(li);
   }
   if(v.a)continue;
-  evCells(v,ds,de,hh=>new Date(y,mo,dd,hh).getTime(),hh=>$(`#dtt [data-hx="${hh}"]`),true);
  }
- for(const t of $$('#dtt textarea.cx'))if(t._evs.length||touched.includes(t))fitCell(t);
+ layoutCol({d:1});
 }
 
 // ===================== 일정 추가 → 구글 캘린더 =====================
@@ -1513,7 +1515,7 @@ function parseWeekEv(raw,w0,def){
 }
 // ===================== 할 일을 끌어서 시간표·TOP 3에 넣기 (PC 마우스) =====================
 const DT='application/x-planner-task';
-const dropTarget=el=>(el=el&&el.closest&&el.closest('.tkc')?chipCell(el.closest('.tkc')):el)&&(el.tagName==='INPUT'&&el.type!=='checkbox'||el.classList&&el.classList.contains('cx'))&&!el.disabled&&(el.closest('#sheet')||el.closest('#dtt')||el.closest('#dayView .td'))?el:null;
+const dropTarget=el=>el&&(el.tagName==='INPUT'&&el.type!=='checkbox'||el.classList&&el.classList.contains('cx'))&&!el.disabled&&(el.closest('#sheet')||el.closest('#dtt')||el.closest('#dayView .td'))?el:null;
 let overEl=null;
 const clearOver=()=>{if(overEl){overEl.classList.remove('dropok');overEl=null}};
 document.addEventListener('dragstart',e=>{
@@ -1526,7 +1528,7 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragend',e=>{const li=e.target.closest&&e.target.closest('li.ti');if(li)li.classList.remove('dragging');clearOver()});
 document.addEventListener('dragover',e=>{
  if(!e.dataTransfer||!Array.from(e.dataTransfer.types||[]).includes(DT))return;
- const el=dropTarget(e.target);
+ const el=dropAt(e.target,e.clientX,e.clientY);
  if(overEl!==el)clearOver();
  if(!el)return;
  e.preventDefault();e.dataTransfer.dropEffect='copy';
@@ -1535,7 +1537,7 @@ document.addEventListener('dragover',e=>{
 document.addEventListener('dragleave',e=>{if(overEl&&e.target===overEl)clearOver()});
 document.addEventListener('drop',e=>{
  if(!e.dataTransfer||!Array.from(e.dataTransfer.types||[]).includes(DT))return;
- const el=dropTarget(e.target);if(!el)return;
+ const el=dropAt(e.target,e.clientX,e.clientY);if(!el)return;
  e.preventDefault();clearOver();
  let d={};try{d=JSON.parse(e.dataTransfer.getData(DT))||{}}catch(_){}
  const t=String(d.t||'').trim();if(!t)return;
@@ -1586,7 +1588,7 @@ document.addEventListener('mousemove',e=>{
   document.documentElement.style.cursor='grabbing';
  }
  CD.ghost.style.left=e.clientX+'px';CD.ghost.style.top=e.clientY+'px';
- const t=dropTarget(document.elementFromPoint(e.clientX,e.clientY)),ok=t&&t!==CD.el?t:null;
+ const t=dropAt(document.elementFromPoint(e.clientX,e.clientY),e.clientX,e.clientY),ok=t&&t!==CD.el?t:null;
  if(CD.over!==ok){if(CD.over)CD.over.classList.remove('dropok');if(ok)ok.classList.add('dropok');CD.over=ok}
 });
 document.addEventListener('mouseup',e=>{
@@ -1602,10 +1604,10 @@ document.addEventListener('mouseup',e=>{
 });
 window.addEventListener('blur',()=>{if(CD){if(CD.ghost)CD.ghost.remove();CD.el.classList.remove('dragsrc');if(CD.over)CD.over.classList.remove('dropok');CD=null;document.documentElement.style.cursor=''}});
 
-// ===================== 시간표의 할 일 블록 (한 칸에 여러 개) =====================
-// 할 일을 시간표 칸에 끌어 넣으면 그 칸에 블록이 하나씩 쌓임 (칸에 쓴 글과는 따로).
-// 칸 d3h9의 블록 목록은 l3h9 = '[{"l":목록ID,"id":할일ID,"t":이름},…]' 로 주간 기록에 같이 저장.
-// 블록마다: 오른쪽 동그라미 = 완료, 끌면 그 블록만 다른 칸으로 (다른 날이면 마감일도), 목록에서 날짜를 바꾸면 같은 시각 그날로.
+// ===================== 시간표 블록: 일정 · 할 일 (구글 캘린더처럼 실제 시각대로, 겹치면 옆으로 나눔) =====================
+// 일정: 시작~끝 시각 그대로의 높이(30분이면 반 칸). 끌면 30분 단위로 옮기고, 아래 끝을 끌면 30분 단위로 길이 조절 → 구글 캘린더에 저장.
+// 할 일: 시간표 칸(한 시간)에 넣으면 그 한 시간 블록. 한 칸에 여러 개면 위아래로 나눔. 칸 d3h9의 목록은 l3h9 = '[{"l","id","t"},…]'.
+// 같은 시간에 일정·할 일·칸에 쓴 글이 겹치면 구글 캘린더처럼 옆으로 나란히.
 const isCellK=k=>/^d\dh\d+$/.test(k||'');
 const lkOf=k=>'l'+k.slice(1);
 const ckOf=lk=>'d'+lk.slice(1);
@@ -1617,7 +1619,7 @@ function chipsOf(ck){
  try{const a=JSON.parse(v);return Array.isArray(a)?a.filter(x=>x&&x.id&&x.l):[]}catch(_){return []}
 }
 function setChips(ck,a){set(lkOf(ck),a.length?JSON.stringify(a.map(x=>({l:x.l,id:x.id,t:x.t||''}))):'',{})}
-// 예전 블록(칸 글 = 할 일 이름, l3h9='목록|할일')을 새 블록으로. 같은 칸에 덧붙였던 다른 할 일 이름 줄도 블록으로 바꿈.
+// 예전 블록(칸 글 = 할 일 이름, l3h9='목록|할일')을 새 형식으로
 function migrateChips(){
  for(const lk of Object.keys(S)){
   const v=S[lk];if(!/^l\dh\d+$/.test(lk)||!v||v[0]==='[')continue;
@@ -1632,39 +1634,104 @@ function migrateChips(){
   set(ck,rest.join('\n'),{});setChips(ck,a);
  }
 }
-// 블록 줄 위치: 블록 n개 (+ 칸에 쓴 글이 있으면 맨 아래 한 줄)
-function layoutChips(el){
- const cs=[...(el._evs||[]),...(el._chips||[])];if(!cs.length)return;
- const rows=cs.length+((el.value||'').trim()?1:0),inDay=!!el.closest('#dtt');
- // 이어지는 일정이 맨 위/맨 아래 줄이면 칸 경계까지 붙여서 한 덩어리로 보이게
- const T=cs[0].dataset.ct?0:2,B=rows===cs.length&&cs[cs.length-1].dataset.cb?(inDay?0:-1):2;
- cs.forEach((c,i)=>{
-  c.dataset.n=Math.min(rows,3);
-  c.style.top=`calc(${T}px + (100% - ${T+B}px) * ${i} / ${rows})`;
-  c.style.height=`calc((100% - ${T+B}px) / ${rows} - ${rows>1&&i<rows-1?1:0}px)`;
- });
- return {T,B,rows};
+const HMIN=HRS[0]*60,HMAX=(HRS[HRS.length-1]+1)*60,HLEN=HMAX-HMIN;   // 5:00 ~ 25:00 (분)
+const colEls=col=>HRS.map(hh=>col.d?$(`#dtt [data-hx="${hh}"]`):$(`#sheet [data-k="d${col.i}h${hh}"]`));
+const colDay=col=>col.d?dDate:(wk?addD(wk,col.i):null);
+// 블록을 얹는 판: 주간은 그날 첫 칸에 붙여 20칸 높이로, 일지는 Plan 열 전체
+// 폭이 바뀌거나(창 크기·일지 화면 열기) 처음 보일 때 이름/시각 다시 맞춤
+const LRO=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es)if(e.contentRect.width>0)fitEvb(e.target)}):null;
+const NARROW=matchMedia('(max-width:600px)');
+function layerOf(col){
+ if(col.d){
+  let L=$('#dtt > .blk-layer');
+  if(!L){L=document.createElement('div');L.className='blk-layer';L.style.gridRow=`2 / ${HRS.length+2}`;L.style.gridColumn='2 / 3';$('#dtt').appendChild(L);LRO&&LRO.observe(L)}
+  return L;
+ }
+ const first=$(`#sheet [data-k="d${col.i}h${HRS[0]}"]`);if(!first)return null;
+ let L=first.parentNode.querySelector(':scope > .blk-layer');
+ if(!L){L=document.createElement('div');L.className='blk-layer wkl';first.parentNode.appendChild(L);LRO&&LRO.observe(L)}
+ return L;
 }
-function paintChips(){
- if(TKS&&Array.isArray(TKS.items)||!HAS)migrateChips();
- for(const c of $$('.tkc:not(.evc)'))c.remove();
- for(const el of $$('textarea.cx[data-k]')){
-  const ck=el.dataset.k;if(!isCellK(ck))continue;
-  const a=chipsOf(ck),inDay=!!el.closest('#dtt'),host=inDay?$('#dtt'):el.parentNode,had=(el._chips||[]).length;
-  el._chips=[];
-  for(const x of a){
+function layoutCol(col){
+ const L=layerOf(col);if(!L)return;
+ for(const c of [...L.children])c.remove();
+ const cells=colEls(col),day=colDay(col),pad=new Map(cells.filter(Boolean).map(el=>[el,['','']]));
+ const done=()=>{for(const [el,[l,r]] of pad)if(el.style.paddingLeft!==l||el.style.paddingRight!==r){el.style.paddingLeft=l;el.style.paddingRight=r;fitCell(el)}};
+ if(!day)return done();
+ const y=day.getFullYear(),mo=day.getMonth(),dd=day.getDate(),ds=new Date(y,mo,dd).getTime(),de=ds+864e5,at=m=>new Date(y,mo,dd,0,m).getTime();
+ const items=[];
+ for(const v of (Array.isArray(EV)?EV:[])){
+  if(!v||v.a||typeof v.s!=='number'||typeof v.e!=='number')continue;
+  const s=Math.max(v.s,at(HMIN)),e=Math.min(v.e,at(HMAX));if(e<=s)continue;
+  const sm=(s-ds)/6e4,em=(e-ds)/6e4;items.push({k:'ev',v,s:sm,e:Math.max(em,sm+30)});
+ }
+ cells.forEach((el,ix)=>{
+  if(!el)return;const hh=HRS[ix],a=chipsOf(el.dataset.k);
+  if(a.length)items.push({k:'tk',el,a,s:hh*60,e:hh*60+60});
+  if((el.value||'').trim())items.push({k:'tx',el,s:hh*60,e:hh*60+60});
+ });
+ // 겹치는 것끼리 묶어서 옆으로 자리 나누기 (먼저 시작한 것, 긴 것, 칸 글 순으로 왼쪽부터)
+ const rank={tx:0,ev:1,tk:2};
+ items.sort((p,q)=>p.s-q.s||rank[p.k]-rank[q.k]||(q.e-q.s)-(p.e-p.s));
+ let grp=[],gEnd=-1;
+ const flush=()=>{const n=Math.max(...grp.map(x=>x.lane))+1;for(const x of grp)x.n=n;grp=[]};
+ for(const it of items){
+  if(grp.length&&it.s>=gEnd){flush();gEnd=-1}
+  const used=new Set(grp.filter(x=>x.e>it.s&&x.s<it.e).map(x=>x.lane));
+  let ln=0;while(used.has(ln))ln++;it.lane=ln;grp.push(it);gEnd=Math.max(gEnd,it.e);
+ }
+ if(grp.length)flush();
+ const pos=(b,it)=>{
+  b.style.top=`calc(${(it.s-HMIN)/HLEN*100}% + 2px)`;b.style.height=`calc(${(it.e-it.s)/HLEN*100}% - 4px)`;
+  b.style.left=`${it.lane/it.n*100}%`;b.style.width=`calc(${100/it.n}% - ${it.lane<it.n-1?2:0}px)`;
+  if(it.lane===0)b.classList.add('l0');
+ };
+ for(const it of items){
+  if(it.k==='tx'){
+   if(it.n>1){const g=NARROW.matches?2:6;pad.set(it.el,[it.lane>0?`calc(${it.lane/it.n*100}% + ${g}px)`:'',`calc(${(it.n-it.lane-1)/it.n*100}% + ${g-2}px)`])}
+   continue;
+  }
+  if(it.k==='ev'){
+   const v=it.v,color=/^#[0-9a-f]{3,8}$/i.test(v.c||'')?v.c:'#8ab4f8',title=String(v.t||'').slice(0,200),tm=evSpan(v,ds,de);
+   const movable=v.w!==false&&!v.r&&!!v.id;
+   const b=document.createElement('div');b.className='blk evb tkc evc'+(movable?'':' fixed')+(it.e-it.s>=90?' tall':'');b.style.setProperty('--evc',color);
+   b.dataset.ev=v.id||'';b.dataset.ci=v.ci||'';
+   const sp=document.createElement('span');sp.className='tkt';sp.textContent=title;
+   const t=document.createElement('span');t.className='evtm';t.textContent=it.e-it.s>=90?tm.replace('~','~\u200b'):tm;b.append(sp,t);
+   if(movable&&v.s>=ds&&v.e<=de){const h=document.createElement('i');h.className='evrs';h.title='끌어서 끝나는 시각 바꾸기 (30분 단위)';b.appendChild(h)}
+   b.title=`${tm} ${title}`+(movable?'\n끌어서 옮기기 · 아래 끝을 끌어서 길이 바꾸기 (30분 단위)':'\n반복 일정이라 여기서는 못 옮겨요 (구글 캘린더에서)');
+   pos(b,it);L.appendChild(b);continue;
+  }
+  const g=document.createElement('div');g.className='blk tkg2';pos(g,it);
+  const n=Math.min(it.a.length,3);
+  for(const x of it.a){
    const t=taskById(x.id),done=t?isDone(t):OVR.get(x.id)===true,title=t?t.title:x.t;
    const due=t&&/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?` · ${+t.due.slice(5,7)}/${+t.due.slice(8,10)}`:'';
-   const c=document.createElement('div');c.className='tkc'+(done?' done':'');c.dataset.ck=ck;c.dataset.id=x.id;c.dataset.l=x.l;
+   const c=document.createElement('div');c.className='tkc'+(done?' done':'');c.dataset.ck=it.el.dataset.k;c.dataset.id=x.id;c.dataset.l=x.l;c.dataset.n=n;
    const s=document.createElement('span');s.className='tkt';s.textContent=title;
-   const b=document.createElement('i');b.className='tkcb';b.setAttribute('role','button');b.setAttribute('aria-label',(done?'완료 취소: ':'완료: ')+title);
-   c.append(s,b);c.title=`할 일 · ${title}${due}\n동그라미 = ${done?'완료 취소':'완료'} · 끌어서 다른 칸으로`;
-   if(inDay){const r=HRS.indexOf(+ck.slice(3))+2;c.style.gridRow=`${r} / ${r+1}`;c.style.gridColumn='2 / 3'}
-   host.appendChild(c);el._chips.push(c);
+   const bt=document.createElement('i');bt.className='tkcb';bt.setAttribute('role','button');bt.setAttribute('aria-label',(done?'완료 취소: ':'완료: ')+title);
+   c.append(s,bt);c.title=`할 일 · ${title}${due}\n동그라미 = ${done?'완료 취소':'완료'} · 끌어서 다른 칸으로`;
+   g.appendChild(c);
   }
-  el.classList.toggle('haschip',a.length>0);
-  if(a.length||had)fitCell(el);
+  L.appendChild(g);
  }
+ done();
+ fitEvb(L);
+}
+// 이름이 먼저 자리 잡고, 남는 폭이 모자라면 시각은 숨김
+function fitEvb(L){
+ if(!L||!L.offsetWidth)return;
+ const bs=[...L.querySelectorAll('.blk.evb:not(.tall)')];
+ for(const b of bs)b.classList.remove('notm');
+ const cut=bs.filter(b=>{const m=b.querySelector('.evtm');return m&&m.scrollWidth&&m.clientWidth<m.scrollWidth*0.6});
+ for(const b of cut)b.classList.add('notm');
+}
+let layT=0;
+function layoutAll(){cancelAnimationFrame(layT);layT=0;for(let i=0;i<7;i++)layoutCol({i});if(dDate)layoutCol({d:1})}
+const layoutSoon=()=>{if(!layT)layT=requestAnimationFrame(()=>{layT=0;layoutAll()})};
+function paintChips(){
+ if(TKS&&Array.isArray(TKS.items)||!HAS)migrateChips();
+ layoutAll();
 }
 // 이 주에 있는 그 할 일의 블록: 날짜가 바뀌면 같은 시각 그날로 옮기고, 이 주 밖이거나 날짜가 없어지면 뺌
 function followDue(id,nd,title,except){
@@ -1689,13 +1756,11 @@ function renameChips(id,nw){
   if(ch)setChips(ck,a);
  }
 }
-// 할 일을 칸에 넣기 (목록에서 끌어 놓을 때): 같은 할 일은 이 주에 한 곳에만
 function addChip(ck,x){
  dropChips(x.id,x.t,ck);
  const a=chipsOf(ck);if(!a.some(y=>y.id===x.id)){a.push({l:x.l,id:x.id,t:x.t});setChips(ck,a)}
  paintChips();
 }
-// 블록 하나를 다른 칸으로
 function moveChip(fromCk,id,toCk){
  if(fromCk===toCk)return;
  const a=chipsOf(fromCk),x=a.find(y=>y.id===id);if(!x)return;
@@ -1705,65 +1770,118 @@ function moveChip(fromCk,id,toCk){
  if(from&&to&&keyOf(from)!==keyOf(to))moveTaskDue(x.l,id,keyOf(to),it?it.title:x.t);
  paintChips();
 }
-const chipCell=c=>c?cellEl(c.dataset.ck,!!c.closest('#dtt')):null;
-// 일정 블록을 다른 칸으로: 옮긴 칸 수만큼 시작·끝을 같이 밀고 구글 캘린더에도 반영 (길이 그대로)
+// 화면 좌표 → 시간표 칸·시각 (블록이 위에 있어도 그 밑 칸을 찾음)
+function pointAt(x,y){
+ const inDay=!$('#dayView').hidden,cols=inDay?[{d:1}]:[0,1,2,3,4,5,6].map(i=>({i}));
+ for(const col of cols){
+  const cells=colEls(col);if(!cells[0])continue;
+  const box=c=>(col.d?c:c.parentNode).getBoundingClientRect(),r0=box(cells[0]);
+  if(x<r0.left||x>r0.right)continue;
+  for(let ix=0;ix<cells.length;ix++){const r=box(cells[ix]);if(y>=r.top&&y<r.bottom)return {el:cells[ix],col,min:HRS[ix]*60+(y-r.top)/r.height*60,day:colDay(col)}}
+ }
+ return null;
+}
+const inLayer=el=>!!(el&&el.closest&&el.closest('.blk-layer'));
+const dropAt=(el,x,y)=>inLayer(el)?((pointAt(x,y)||{}).el||null):dropTarget(el);
 function evNote(t){const inp=$('#dayView').hidden?$$('.wevf input').find(x=>x.offsetParent):$('#evF input');if(inp)phFlash(inp,t)}
-function moveEventChip(c,toCk){
- const fromCk=c.dataset.ck;if(!isCellK(toCk)||fromCk===toCk)return;
- const v=Array.isArray(EV)?EV.find(x=>x&&x.id===c.dataset.ev&&(x.ci||'')===c.dataset.ci):null;if(!v)return;
- const at=k=>{const d=keyDay(k);return d?new Date(d.getFullYear(),d.getMonth(),d.getDate(),+k.slice(3)).getTime():null};
- const a=at(fromCk),b=at(toCk);if(a==null||b==null||a===b)return;
- const prev={s:v.s,e:v.e},keep=()=>{try{localStorage.setItem('ext:'+curKey,JSON.stringify(EV))}catch(_){}};
- v.s+=b-a;v.e+=b-a;keep();paintEvents();
- if(!HAS)return;
+const evOf=b=>Array.isArray(EV)?EV.find(x=>x&&x.id===b.dataset.ev&&(x.ci||'')===b.dataset.ci):null;
+const keepEV=()=>{try{localStorage.setItem('ext:'+curKey,JSON.stringify(EV))}catch(_){}};
+// 일정 시각 바꾸기 (옮기기 = moveEvent, 길이 = updateEvent)
+function saveEvMove(v,prev){
+ keepEV();paintEvents();if(!HAS)return;
  const lab=`${+keyOf(new Date(v.s)).slice(5,7)}/${+keyOf(new Date(v.s)).slice(8,10)} ${hm(v.s)} ${v.t}`;
  call('moveEvent',v.ci,v.id,v.s).then(()=>{evNote(`일정을 옮겼어요 · ${lab}`);loadExt()},
-  err=>{v.s=prev.s;v.e=prev.e;keep();paintEvents();const m=String(err&&err.message||err);evNote(/NO_FN|Unknown|not a function/i.test(m)?'일정을 옮기려면 Code.gs를 새 버전으로 배포해 주세요':'일정을 옮기지 못했어요 · '+m.slice(0,40))});
+  err=>{v.s=prev.s;v.e=prev.e;keepEV();paintEvents();const m=String(err&&err.message||err);evNote(/NO_FN|Unknown|not a function/i.test(m)?'일정을 옮기려면 Code.gs를 새 버전으로 배포해 주세요':'일정을 옮기지 못했어요 · '+m.slice(0,40))});
 }
-// 동그라미 = 완료 / 블록의 나머지 부분을 그냥 누르면 그 칸에 글 쓰기
+// 블록을 그냥 누르면: 동그라미 = 완료, 나머지 = 그 자리 칸에 글 쓰기
+let RZC=0;
 document.addEventListener('click',e=>{
- const c=e.target.closest&&e.target.closest('.tkc');if(!c)return;
+ const c=e.target.closest&&e.target.closest('.blk-layer .tkc');if(!c)return;
  if(c._drag){c._drag=false;return}
+ if(Date.now()-RZC<400)return;
  e.preventDefault();
  if(e.target.closest('.tkcb')){
   if(!HAS)return;
   const t=taskById(c.dataset.id);toggleTask(c.dataset.l,c.dataset.id,!(t?isDone(t):c.classList.contains('done')));
   return;
  }
- const el=chipCell(c);if(el){el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(_){}}
+ const p=pointAt(e.clientX,e.clientY),el=p&&p.el;if(el){el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(_){}}
 });
-// 블록 끌기 (PC 마우스)
+// 블록 끌기 (PC 마우스): 할 일 = 다른 칸으로, 일정 = 30분 단위로 옮기기
 let CK=null;
 document.addEventListener('mousedown',e=>{
  if(lastPT!=='mouse'||e.button!==0)return;
- const c=e.target.closest&&e.target.closest('.tkc');if(!c||e.target.closest('.tkcb'))return;
- if(c.classList.contains('fixed')){e.preventDefault();return}   // 반복 일정 등은 못 옮김 (누르면 칸 입력)
- e.preventDefault();CK={c,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null};
+ const c=e.target.closest&&e.target.closest('.blk-layer .tkc');if(!c||e.target.closest('.tkcb')||e.target.closest('.evrs'))return;
+ e.preventDefault();
+ if(c.classList.contains('fixed'))return;
+ CK={c,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null,p0:pointAt(e.clientX,e.clientY),ev:c.classList.contains('evc')};
 });
+const snap30=ms=>Math.round(ms/18e5)*18e5;
+function ckDelta(a,b){if(!a||!b||!a.day||!b.day)return null;
+ return snap30((b.day.getTime()+b.min*6e4)-(a.day.getTime()+a.min*6e4));
+}
 document.addEventListener('mousemove',e=>{
  if(!CK)return;
  if(!CK.on){
   if(Math.hypot(e.clientX-CK.x,e.clientY-CK.y)<5)return;
   CK.on=true;CK.c.classList.add('dragsrc');
-  const ev=CK.c.classList.contains('evc'),src=ev?$$(`.evc[data-ev="${CSS.escape(CK.c.dataset.ev)}"] .tkt`).map(x=>x.textContent).find(Boolean):CK.c.querySelector('.tkt').textContent;
-  const g=document.createElement('div');g.className='cxghost tkg'+(ev?' evg':'');if(ev)g.style.setProperty('--evc',CK.c.style.getPropertyValue('--evc'));g.textContent=src||'';document.body.appendChild(g);CK.ghost=g;
-  document.documentElement.style.cursor='grabbing';
+  const g=document.createElement('div');g.className='cxghost tkg'+(CK.ev?' evg':'');if(CK.ev)g.style.setProperty('--evc',CK.c.style.getPropertyValue('--evc'));
+  document.body.appendChild(g);CK.ghost=g;document.documentElement.style.cursor='grabbing';
  }
  CK.ghost.style.left=e.clientX+'px';CK.ghost.style.top=e.clientY+'px';
- const u=document.elementFromPoint(e.clientX,e.clientY),o=u&&u.closest('.tkc')?chipCell(u.closest('.tkc')):dropTarget(u);
- const ok=o&&o.classList.contains('cx')&&isCellK(o.dataset.k)?o:null;
+ const p=pointAt(e.clientX,e.clientY),ok=p&&p.el&&isCellK(p.el.dataset.k)?p.el:null;
  if(CK.over!==ok){if(CK.over)CK.over.classList.remove('dropok');if(ok)ok.classList.add('dropok');CK.over=ok}
+ if(CK.ev){const v=evOf(CK.c),d=ckDelta(CK.p0,p);CK.ghost.textContent=v?(d==null?v.t:`${hm(v.s+d)}~${hm(v.e+d)} ${v.t}`):''}
+ else CK.ghost.textContent=CK.c.querySelector('.tkt').textContent;
 });
-document.addEventListener('mouseup',()=>{
+document.addEventListener('mouseup',e=>{
  if(!CK)return;const d=CK;CK=null;
  if(!d.on)return;
  d.c._drag=true;setTimeout(()=>{d.c._drag=false},0);
  d.c.classList.remove('dragsrc');if(d.ghost)d.ghost.remove();document.documentElement.style.cursor='';
- const t=d.over;if(!t)return;t.classList.remove('dropok');
- if(d.c.classList.contains('evc'))moveEventChip(d.c,t.dataset.k);else moveChip(d.c.dataset.ck,d.c.dataset.id,t.dataset.k);
- t.classList.add('dropped');setTimeout(()=>t.classList.remove('dropped'),900);
+ if(d.over)d.over.classList.remove('dropok');
+ const p=pointAt(e.clientX,e.clientY);if(!p||!p.el||!isCellK(p.el.dataset.k))return;
+ if(d.ev){
+  const v=evOf(d.c),dl=ckDelta(d.p0,p);if(!v||!dl)return;
+  const prev={s:v.s,e:v.e};v.s+=dl;v.e+=dl;saveEvMove(v,prev);
+ }else moveChip(d.c.dataset.ck,d.c.dataset.id,p.el.dataset.k);
+ p.el.classList.add('dropped');setTimeout(()=>p.el.classList.remove('dropped'),900);
 });
 window.addEventListener('blur',()=>{if(CK){if(CK.ghost)CK.ghost.remove();CK.c.classList.remove('dragsrc');if(CK.over)CK.over.classList.remove('dropok');CK=null;document.documentElement.style.cursor=''}});
+// 일정 길이: 블록 아래 끝을 끌면 끝나는 시각이 30분 단위로 따라감
+let RZ=null;
+document.addEventListener('mousedown',e=>{
+ if(lastPT!=='mouse'||e.button!==0)return;
+ const h=e.target.closest&&e.target.closest('.evrs');if(!h)return;
+ const b=h.closest('.evc'),v=evOf(b);if(!v)return;
+ e.preventDefault();
+ const p=pointAt(e.clientX,e.clientY);if(!p||!p.day)return;
+ const g=document.createElement('div');g.className='cxghost tkg evg';g.style.setProperty('--evc',b.style.getPropertyValue('--evc'));document.body.appendChild(g);
+ RZ={v,col:p.col,day:p.day,e0:v.e,g,raf:0};document.body.classList.add('rzing');
+ rzShow(e);
+});
+function rzShow(e){
+ const R=RZ,d=R.day,ds=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+ const cells=colEls(R.col),box=c=>(R.col.d?c:c.parentNode).getBoundingClientRect();
+ let min=HMAX;
+ for(let ix=0;ix<cells.length;ix++){const r=box(cells[ix]);if(e.clientY<r.top){min=HRS[ix]*60;break}if(e.clientY<r.bottom){min=HRS[ix]*60+(e.clientY-r.top)/r.height*60;break}}
+ let end=ds+Math.round(min/30)*30*6e4;
+ end=Math.min(Math.max(end,R.v.s+18e5),ds+864e5);
+ if(end!==R.v.e){R.v.e=end;cancelAnimationFrame(R.raf);R.raf=requestAnimationFrame(()=>{paintEvents()})}
+ R.g.textContent=evSpan(R.v,ds,ds+864e5)+'  '+String(R.v.t||'');R.g.style.left=e.clientX+'px';R.g.style.top=e.clientY+'px';
+}
+document.addEventListener('mousemove',e=>{if(RZ)rzShow(e)});
+document.addEventListener('mouseup',()=>{
+ if(!RZ)return;const R=RZ;RZ=null;RZC=Date.now();
+ R.g.remove();document.body.classList.remove('rzing');cancelAnimationFrame(R.raf);
+ const v=R.v;paintEvents();if(v.e===R.e0)return;keepEV();
+ if(!HAS)return;
+ const s=new Date(v.s),en=new Date(v.e),mid=en.getHours()===0&&en.getMinutes()===0&&v.e>v.s;
+ const ds=new Date(s.getFullYear(),s.getMonth(),s.getDate()).getTime(),lab=evSpan(v,ds,ds+864e5)+' '+v.t;
+ call('updateEvent',v.ci,v.id,keyOf(s),v.t,s.getHours(),s.getMinutes(),mid?24:en.getHours(),mid?0:en.getMinutes()).then(()=>{evNote(`시간을 바꿨어요 · ${lab}`);loadExt()},
+  err=>{v.e=R.e0;keepEV();paintEvents();evNote('시간을 바꾸지 못했어요 · '+String(err&&err.message||err).slice(0,40))});
+});
+const chipCell=c=>c?cellEl(c.dataset.ck,!!c.closest('#dtt')):null;
 
 // ===================== 할 일 이름 고치기 · 지우기 =====================
 // 할 일 이름을 누르면 그 자리에서 고치고 Enter. Esc는 취소. 옆 '삭제'를 두 번 누르면 지워져요. (복습 항목 제외)
